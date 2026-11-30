@@ -92,3 +92,6 @@ compliance:
   discovery:
     fixed-delay: PT5M
     initial-delay: PT30S
+  evaluation:
+    fixed-delay: PT30S
+    initial-delay: PT30S

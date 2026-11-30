@@ -6,11 +6,19 @@ import uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.applicatio
 import uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.domain.activation.DeviceActivation
 import uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.domain.activation.DeviceActivationId
 import uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.domain.telemetry.DeviceId
+import uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.testutils.FakeDeviceActivationEvaluationSchedule
 import uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.testutils.FakeDeviceActivationStore
 import uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.testutils.FakeElectronicMonitoringDataStore
+import java.time.Clock
 import java.time.Instant
+import java.time.ZoneOffset
 
 class DeviceActivationDiscoverySchedulerTest {
+
+  private val clock = Clock.fixed(
+    Instant.parse("2026-09-22T10:00:00Z"),
+    ZoneOffset.UTC,
+  )
 
   @Test
   fun `it should discover device activations`() {
@@ -26,9 +34,10 @@ class DeviceActivationDiscoverySchedulerTest {
     )
 
     val store = FakeDeviceActivationStore()
+    val evaluationStore = FakeDeviceActivationEvaluationSchedule()
 
     val scheduler = DeviceActivationDiscoveryScheduler(
-      DiscoverDeviceActivations(source, store),
+      DiscoverDeviceActivations(source, store, evaluationStore, clock),
     )
 
     scheduler.discover()
