@@ -9,4 +9,6 @@ interface ElectronicMonitoringDataStore {
   fun getDevices(): Sequence<Device>
 
   fun getDeviceActivations(): Sequence<DeviceActivation>
+
+  fun getDeviceEvents(): Sequence<DeviceEvent>
 }

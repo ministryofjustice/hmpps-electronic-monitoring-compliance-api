@@ -204,6 +204,47 @@ class DeviceEventPersistenceAdapterTest : IntegrationTestBase() {
       .containsExactly(batteryEvent, tamperEvent)
   }
 
+  @Test
+  fun `it should persist and retrieve an event without status flags`() {
+    val event = createEvent(
+      id = 1001L,
+      statusFlags = null,
+    )
+
+    store.saveAll(listOf(event))
+
+    val result = store.findByDeviceAndTimeRange(
+      deviceId = event.deviceId,
+      from = event.startDate.minusSeconds(1),
+      to = event.startDate.plusSeconds(1),
+    )
+
+    assertThat(result).containsExactly(event)
+  }
+
+  @Test
+  fun `it should distinguish zero status flags from missing status flags`() {
+    val missing = createEvent(
+      id = 1001L,
+      statusFlags = null,
+    )
+
+    val zero = createEvent(
+      id = 1002L,
+      statusFlags = 0L,
+    )
+
+    store.saveAll(listOf(missing, zero))
+
+    val result = store.findByDeviceAndTimeRange(
+      deviceId = DeviceId(123L),
+      from = missing.startDate.minusSeconds(1),
+      to = missing.startDate.plusSeconds(1),
+    )
+
+    assertThat(result).containsExactly(missing, zero)
+  }
+
   private fun createEvent(
     id: Long = 1L,
     deviceId: Long = 123,
@@ -211,7 +252,7 @@ class DeviceEventPersistenceAdapterTest : IntegrationTestBase() {
     recordedDate: Instant =
       Instant.parse("2026-01-01T10:00:00Z"),
     startDate: Instant = Instant.parse("2026-01-01T10:00:00Z"),
-    statusFlags: Long = 25,
+    statusFlags: Long? = 25,
   ) = DeviceEvent(
     id = EventId(id),
     deviceId = DeviceId(deviceId),

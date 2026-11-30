@@ -7,6 +7,6 @@ data class DeviceEvent(
   val deviceId: DeviceId,
   val recordedDate: Instant,
   val startDate: Instant,
-  val statusFlags: Long,
+  val statusFlags: Long?,
   val typeCode: String,
 )
