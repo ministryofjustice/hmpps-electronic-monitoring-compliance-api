@@ -4,7 +4,7 @@ CREATE TABLE device_event (
   device_id BIGINT NOT NULL,
   recorded_date TIMESTAMPTZ NOT NULL,
   start_date TIMESTAMPTZ NOT NULL,
-  status_flags BIGINT NOT NULL,
+  status_flags BIGINT,
   type_code VARCHAR(150) NOT NULL
 );
 

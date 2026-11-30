@@ -8,6 +8,7 @@ import uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.domain.tel
 import uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.domain.telemetry.DeviceId
 import uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.domain.telemetry.EventId
 import java.sql.Timestamp
+import java.sql.Types
 import java.time.Instant
 
 @Component
@@ -28,7 +29,11 @@ class DeviceEventPersistenceAdapter(
       statement.setLong(2, event.deviceId.value)
       statement.setTimestamp(3, Timestamp.from(event.recordedDate))
       statement.setTimestamp(4, Timestamp.from(event.startDate))
-      statement.setLong(5, event.statusFlags)
+      statement.setObject(
+        5,
+        event.statusFlags,
+        Types.BIGINT,
+      )
       statement.setString(6, event.typeCode)
     }
   }
@@ -50,7 +55,10 @@ class DeviceEventPersistenceAdapter(
           deviceId = DeviceId(rs.getLong("device_id")),
           recordedDate = rs.getTimestamp("recorded_date").toInstant(),
           startDate = rs.getTimestamp("start_date").toInstant(),
-          statusFlags = rs.getLong("status_flags"),
+          statusFlags = rs.getObject(
+            "status_flags",
+            java.lang.Long::class.java,
+          )?.toLong(),
           typeCode = rs.getString("type_code"),
         )
       },
