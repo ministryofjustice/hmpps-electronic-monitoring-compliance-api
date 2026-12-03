@@ -1,0 +1,31 @@
+meta {
+  name: List metrics
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/v1/metrics
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("should return available metrics", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.be.an("array");
+  });
+
+  test("should include battery percentage metric", function() {
+    const metric = res.getBody().find(
+      metric => metric.id === "battery-percentage"
+    );
+
+    expect(metric).to.exist;
+    expect(metric.unit).to.equal("PERCENTAGE");
+  });
+}

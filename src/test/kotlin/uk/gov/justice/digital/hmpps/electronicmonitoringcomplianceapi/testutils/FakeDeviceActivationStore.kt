@@ -14,4 +14,8 @@ class FakeDeviceActivationStore : DeviceActivationStore {
 
   val activations: List<DeviceActivation>
     get() = stored.values.toList()
+
+  override fun findById(
+    id: DeviceActivationId,
+  ): DeviceActivation? = activations.firstOrNull { it.id == id }
 }

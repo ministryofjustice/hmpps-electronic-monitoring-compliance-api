@@ -3,6 +3,7 @@ package uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.domain.me
 import uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.domain.metric.Metric
 import uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.domain.metric.MetricDataRequirements
 import uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.domain.metric.MetricDatapoint
+import uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.domain.metric.MetricDimension
 import uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.domain.metric.MetricId
 import uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.domain.metric.MetricUnit
 import uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.domain.metric.ObservedTimeSeries
@@ -16,6 +17,13 @@ class BatteryPercentageMetric : Metric {
   override val name = "Battery percentage"
 
   override val unit = MetricUnit.PERCENTAGE
+
+  override val dimensions = setOf(
+    MetricDimension(
+      name = "activationId",
+      displayName = "Device activation ID",
+    ),
+  )
 
   override fun dataRequirements() = MetricDataRequirements(
     eventTypeCodes = setOf(EVENT_TYPE),

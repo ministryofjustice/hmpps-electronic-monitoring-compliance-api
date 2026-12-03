@@ -3,11 +3,13 @@ package uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.adapter.o
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.domain.activation.DeviceActivation
+import uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.domain.activation.DeviceActivationId
 import uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.domain.activation.DeviceActivationStore
 
 @Component
 class DeviceActivationPersistenceAdapter(
   private val repository: DeviceActivationRepository,
+  private val mapper: DeviceActivationMapper,
 ) : DeviceActivationStore {
 
   @Transactional
@@ -19,4 +21,10 @@ class DeviceActivationPersistenceAdapter(
       deactivationDate = activation.deactivationDate,
     )
   }
+
+  override fun findById(
+    id: DeviceActivationId,
+  ): DeviceActivation? = repository.findById(id.value)
+    .orElse(null)
+    ?.let { mapper.toDomain(it) }
 }

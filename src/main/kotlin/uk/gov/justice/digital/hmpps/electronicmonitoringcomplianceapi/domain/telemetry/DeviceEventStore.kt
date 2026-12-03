@@ -9,5 +9,6 @@ interface DeviceEventStore {
     deviceId: DeviceId,
     from: Instant,
     to: Instant,
+    eventTypeCodes: Set<String>,
   ): List<DeviceEvent>
 }

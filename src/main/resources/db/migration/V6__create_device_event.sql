@@ -10,3 +10,10 @@ CREATE TABLE device_event (
 
 CREATE INDEX device_event_device_start_date_idx
     ON device_event (device_id, start_date DESC, id);
+
+CREATE INDEX device_event_device_type_start_date_idx
+    ON device_event (
+         device_id,
+         type_code,
+         start_date
+    );

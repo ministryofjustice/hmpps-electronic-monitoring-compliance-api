@@ -36,9 +36,25 @@ class FakeDeviceEventStore(
     deviceId: DeviceId,
     from: Instant,
     to: Instant,
-  ): List<DeviceEvent> = events.filter {
-    it.deviceId == deviceId &&
-      !it.startDate.isBefore(from) &&
-      it.startDate.isBefore(to)
+    eventTypeCodes: Set<String>,
+  ): List<DeviceEvent> {
+    require(!to.isBefore(from)) {
+      "End of time range must not precede start"
+    }
+
+    return events
+      .filter {
+        it.deviceId == deviceId &&
+          it.typeCode in eventTypeCodes &&
+          !it.startDate.isBefore(from) &&
+          it.startDate.isBefore(to)
+      }
+      .sortedWith(
+        compareBy(
+          DeviceEvent::startDate,
+          DeviceEvent::recordedDate,
+          { it.id.value },
+        ),
+      )
   }
 }

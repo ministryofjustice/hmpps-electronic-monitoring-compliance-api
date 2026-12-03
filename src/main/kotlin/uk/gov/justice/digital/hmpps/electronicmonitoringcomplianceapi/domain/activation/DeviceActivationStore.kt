@@ -2,4 +2,8 @@ package uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.domain.ac
 
 interface DeviceActivationStore {
   fun upsert(activation: DeviceActivation)
+
+  fun findById(
+    id: DeviceActivationId,
+  ): DeviceActivation?
 }
