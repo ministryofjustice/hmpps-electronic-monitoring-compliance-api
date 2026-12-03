@@ -6,6 +6,7 @@ interface Metric {
   val id: MetricId
   val name: String
   val unit: MetricUnit
+  val dimensions: Set<MetricDimension>
 
   fun dataRequirements(): MetricDataRequirements
 

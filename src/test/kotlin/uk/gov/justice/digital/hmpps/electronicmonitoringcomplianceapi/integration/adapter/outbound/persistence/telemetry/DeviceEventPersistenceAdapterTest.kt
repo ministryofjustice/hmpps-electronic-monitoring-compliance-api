@@ -134,6 +134,9 @@ class DeviceEventPersistenceAdapterTest : IntegrationTestBase() {
       deviceId = DeviceId(123),
       from = Instant.parse("2026-01-01T10:00:00Z"),
       to = Instant.parse("2026-01-01T10:10:00Z"),
+      eventTypeCodes = setOf(
+        "EV_REPORT_TRACKER_BATTERY_PERCENTAGE",
+      ),
     )
 
     assertThat(result).containsExactly(events[1], events[2])
@@ -145,6 +148,9 @@ class DeviceEventPersistenceAdapterTest : IntegrationTestBase() {
       deviceId = DeviceId(123),
       from = Instant.parse("2026-01-01T10:00:00Z"),
       to = Instant.parse("2026-01-01T11:00:00Z"),
+      eventTypeCodes = setOf(
+        "EV_REPORT_TRACKER_BATTERY_PERCENTAGE",
+      ),
     )
 
     assertThat(result).isEmpty()
@@ -157,6 +163,9 @@ class DeviceEventPersistenceAdapterTest : IntegrationTestBase() {
         deviceId = DeviceId(123),
         from = Instant.parse("2026-01-01T11:00:00Z"),
         to = Instant.parse("2026-01-01T10:00:00Z"),
+        eventTypeCodes = setOf(
+          "EV_REPORT_TRACKER_BATTERY_PERCENTAGE",
+        ),
       )
     }.isInstanceOf(IllegalArgumentException::class.java)
   }
@@ -217,6 +226,9 @@ class DeviceEventPersistenceAdapterTest : IntegrationTestBase() {
       deviceId = event.deviceId,
       from = event.startDate.minusSeconds(1),
       to = event.startDate.plusSeconds(1),
+      eventTypeCodes = setOf(
+        "EV_REPORT_TRACKER_BATTERY_PERCENTAGE",
+      ),
     )
 
     assertThat(result).containsExactly(event)
@@ -240,9 +252,125 @@ class DeviceEventPersistenceAdapterTest : IntegrationTestBase() {
       deviceId = DeviceId(123L),
       from = missing.startDate.minusSeconds(1),
       to = missing.startDate.plusSeconds(1),
+      eventTypeCodes = setOf(
+        "EV_REPORT_TRACKER_BATTERY_PERCENTAGE",
+      ),
     )
 
     assertThat(result).containsExactly(missing, zero)
+  }
+
+  @Test
+  fun `it should filter events by event type`() {
+    val battery = createEvent(
+      id = 1L,
+      typeCode = "EV_REPORT_TRACKER_BATTERY_PERCENTAGE",
+    )
+
+    val unrelated = createEvent(
+      id = 2L,
+      typeCode = "UNRELATED_EVENT",
+    )
+
+    store.saveAll(listOf(battery, unrelated))
+
+    val result = store.findByDeviceAndTimeRange(
+      deviceId = battery.deviceId,
+      from = battery.startDate.minusSeconds(1),
+      to = battery.startDate.plusSeconds(1),
+      eventTypeCodes = setOf(battery.typeCode),
+    )
+
+    assertThat(result).containsExactly(battery)
+  }
+
+  @Test
+  fun `it should retrieve multiple requested event types`() {
+    val battery = createEvent(
+      id = 1L,
+      typeCode = "EV_REPORT_TRACKER_BATTERY_PERCENTAGE",
+    )
+
+    val charging = createEvent(
+      id = 2L,
+      typeCode = "TEST_CHARGING_EVENT",
+    )
+
+    val unrelated = createEvent(
+      id = 3L,
+      typeCode = "UNRELATED_EVENT",
+    )
+
+    store.saveAll(listOf(battery, charging, unrelated))
+
+    val result = store.findByDeviceAndTimeRange(
+      deviceId = battery.deviceId,
+      from = battery.startDate.minusSeconds(1),
+      to = battery.startDate.plusSeconds(1),
+      eventTypeCodes = setOf(
+        battery.typeCode,
+        charging.typeCode,
+      ),
+    )
+
+    assertThat(result).containsExactly(battery, charging)
+  }
+
+  @Test
+  fun `it should return no events when no event types are requested`() {
+    val event = createEvent()
+
+    store.saveAll(listOf(event))
+
+    val result = store.findByDeviceAndTimeRange(
+      deviceId = event.deviceId,
+      from = event.startDate.minusSeconds(1),
+      to = event.startDate.plusSeconds(1),
+      eventTypeCodes = emptySet(),
+    )
+
+    assertThat(result).isEmpty()
+  }
+
+  @Test
+  fun `it should return no events when the time range is empty`() {
+    val event = createEvent()
+
+    store.saveAll(listOf(event))
+
+    val result = store.findByDeviceAndTimeRange(
+      deviceId = event.deviceId,
+      from = event.startDate,
+      to = event.startDate,
+      eventTypeCodes = setOf(event.typeCode),
+    )
+
+    assertThat(result).isEmpty()
+  }
+
+  @Test
+  fun `it should order events with identical start dates by recorded date and id`() {
+    val first = createEvent(id = 3L)
+
+    val second = first.copy(
+      id = EventId(1L),
+      recordedDate = first.recordedDate.plusSeconds(1),
+    )
+
+    val third = second.copy(
+      id = EventId(2L),
+    )
+
+    store.saveAll(listOf(third, second, first))
+
+    val result = store.findByDeviceAndTimeRange(
+      deviceId = first.deviceId,
+      from = first.startDate.minusSeconds(1),
+      to = first.startDate.plusSeconds(1),
+      eventTypeCodes = setOf(first.typeCode),
+    )
+
+    assertThat(result).containsExactly(first, second, third)
   }
 
   private fun createEvent(

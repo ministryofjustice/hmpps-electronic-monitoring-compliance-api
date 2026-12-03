@@ -1,0 +1,52 @@
+meta {
+  name: Get sampled metric
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/v1/metrics/{{metricId}}?activationId={{activationId}}&from={{from}}&to={{to}}&period={{period}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+params:query {
+  activationId: {{activationId}}
+  from: {{from}}
+  to: {{to}}
+  period: {{period}}
+}
+
+vars:pre-request {
+  metricId: battery-percentage
+  activationId: {{deviceActivationId}}
+  from: 2026-12-01T00:00:00Z
+  to: 2026-12-02T00:00:00Z
+  period: PT5M
+}
+
+tests {
+  test("should return sampled metric datapoints", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().datapoints).to.be.an("array");
+  });
+
+  test("should return the requested period", function() {
+    expect(res.getBody().period).to.equal(bru.getVar("period"));
+  });
+
+  test("should return numeric or missing values", function() {
+    res.getBody().datapoints.forEach(datapoint => {
+      expect(datapoint).to.have.property("value");
+
+      expect(
+        datapoint.value === null ||
+        typeof datapoint.value === "number"
+      ).to.equal(true);
+    });
+  });
+}

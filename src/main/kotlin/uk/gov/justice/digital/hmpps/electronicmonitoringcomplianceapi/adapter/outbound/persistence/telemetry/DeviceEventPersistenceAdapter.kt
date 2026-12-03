@@ -1,6 +1,7 @@
 package uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.adapter.outbound.persistence.telemetry
 
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import uk.gov.justice.digital.hmpps.electronicmonitoringcomplianceapi.domain.telemetry.DeviceEvent
@@ -14,6 +15,7 @@ import java.time.Instant
 @Component
 class DeviceEventPersistenceAdapter(
   private val jdbcTemplate: JdbcTemplate,
+  private val namedParameterJdbcTemplate: NamedParameterJdbcTemplate,
 ) : DeviceEventStore {
 
   @Transactional
@@ -42,30 +44,51 @@ class DeviceEventPersistenceAdapter(
     deviceId: DeviceId,
     from: Instant,
     to: Instant,
+    eventTypeCodes: Set<String>,
   ): List<DeviceEvent> {
     require(!to.isBefore(from)) {
       "End of time range must not precede start"
     }
 
-    return jdbcTemplate.query(
-      FIND_BY_DEVICE_AND_TIME_RANGE_SQL,
-      { rs, _ ->
-        DeviceEvent(
-          id = EventId(rs.getLong("id")),
-          deviceId = DeviceId(rs.getLong("device_id")),
-          recordedDate = rs.getTimestamp("recorded_date").toInstant(),
-          startDate = rs.getTimestamp("start_date").toInstant(),
-          statusFlags = rs.getObject(
-            "status_flags",
-            java.lang.Long::class.java,
-          )?.toLong(),
-          typeCode = rs.getString("type_code"),
-        )
-      },
-      deviceId.value,
-      Timestamp.from(from),
-      Timestamp.from(to),
-    )
+    if (eventTypeCodes.isEmpty() || from == to) {
+      return emptyList()
+    }
+
+    return namedParameterJdbcTemplate.query(
+      """
+      SELECT
+        id,
+        device_id,
+        recorded_date,
+        start_date,
+        status_flags,
+        type_code
+      FROM device_event
+      WHERE device_id = :deviceId
+        AND start_date >= :from
+        AND start_date < :to
+        AND type_code IN (:eventTypeCodes)
+      ORDER BY start_date, recorded_date, id
+      """.trimIndent(),
+      mapOf(
+        "deviceId" to deviceId.value,
+        "from" to Timestamp.from(from),
+        "to" to Timestamp.from(to),
+        "eventTypeCodes" to eventTypeCodes,
+      ),
+    ) { rs, _ ->
+      DeviceEvent(
+        id = EventId(rs.getLong("id")),
+        deviceId = DeviceId(rs.getLong("device_id")),
+        recordedDate = rs.getTimestamp("recorded_date").toInstant(),
+        startDate = rs.getTimestamp("start_date").toInstant(),
+        statusFlags = rs.getObject(
+          "status_flags",
+          java.lang.Long::class.java,
+        )?.toLong(),
+        typeCode = rs.getString("type_code"),
+      )
+    }
   }
 
   companion object {

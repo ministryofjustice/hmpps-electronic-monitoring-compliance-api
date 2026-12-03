@@ -123,6 +123,43 @@ class DeviceActivationPersistenceAdapterTest : IntegrationTestBase() {
     }.isInstanceOf(DataIntegrityViolationException::class.java)
   }
 
+  @Test
+  fun `it should find an active activation by id`() {
+    val activation = DeviceActivation(
+      id = DeviceActivationId(1L),
+      deviceId = DeviceId(1121L),
+      activationDate = Instant.parse("2026-12-01T10:00:00Z"),
+      deactivationDate = null,
+    )
+
+    store.upsert(activation)
+
+    assertThat(store.findById(activation.id))
+      .isEqualTo(activation)
+  }
+
+  @Test
+  fun `it should find a historical activation by id`() {
+    val activation = DeviceActivation(
+      id = DeviceActivationId(1L),
+      deviceId = DeviceId(1121L),
+      activationDate = Instant.parse("2026-12-01T10:00:00Z"),
+      deactivationDate = Instant.parse("2026-12-02T10:00:00Z"),
+    )
+
+    store.upsert(activation)
+
+    assertThat(store.findById(activation.id))
+      .isEqualTo(activation)
+  }
+
+  @Test
+  fun `it should return null when an activation does not exist`() {
+    assertThat(
+      store.findById(DeviceActivationId(999999L)),
+    ).isNull()
+  }
+
   private fun createActivation(
     id: Long = 1L,
     activationDate: Instant =
