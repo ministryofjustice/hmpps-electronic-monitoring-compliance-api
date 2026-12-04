@@ -17,7 +17,7 @@ generic-service:
     SPRINGDOC_SWAGGER-UI_ENABLED: "true"
     DATASTORE_SESSION_NAME: "compliance-api"
     DATASTORE_ATHENA_WORKGROUP: "800964199911-complaince"
-    DATASTORE_ATHENA_DATABASE: "derived_dev_dbt"
+    DATASTORE_ATHENA_DATABASE: "staged_mdss_dev_dbt"
     DATASTORE_ATHENA_EVENTS_DATABASE: "placeholder"
     DATASTORE_ATHENA_DEVICE_ACTIVATIONS_TABLE: "device_activation"
     DATASTORE_ATHENA_EVENTS_TABLE: "event"
