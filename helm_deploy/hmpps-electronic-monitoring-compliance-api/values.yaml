@@ -42,6 +42,8 @@ generic-service:
       DB_NAME: "database_name"
       DB_USER: "database_username"
       DB_PASS: "database_password"
+    hmpps-electronic-monitoring-compliance-api-datastore:
+    DATASTORE_ROLE_ARN: "assume_role_arn"
 
 generic-prometheus-alerts:
   targetApplication: hmpps-electronic-monitoring-compliance-api
